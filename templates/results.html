@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Route Results | ResQRoute{% endblock %}
+{% block page_name %}Route Results{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">OPTIMIZATION REPORT</p>
+    <h1>Route Results</h1>
+    <p>Shortest-path calculation for your selected journey.</p>
+</section>
+
+{% if result.negative_cycle %}
+<div class="alert alert-error">
+    A reachable negative-weight cycle was detected. A reliable shortest route cannot be determined.
+</div>
+
+{% elif result.path %}
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📍</div>
+        <p>Starting Location</p>
+        <h2 class="result-stat">{{ source }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">🏁</div>
+        <p>Destination</p>
+        <h2 class="result-stat">{{ target }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <p>Total Route Cost</p>
+        <h2>{{ result.total_cost }}</h2>
+        <span>Sum of road weights</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">RECOMMENDED PATH</p>
+            <h2>Optimized Route</h2>
+        </div>
+        <span class="status-pill">Route Found</span>
+    </div>
+
+    <div class="route-path">
+        {% for location in result.path %}
+        <div class="path-node">
+            <div class="path-node-marker">
+                {% if loop.first %}
+                    S
+                {% elif loop.last %}
+                    D
+                {% else %}
+                    {{ loop.index0 }}
+                {% endif %}
+            </div>
+            <div class="path-node-name">{{ location }}</div>
+        </div>
+
+        {% if not loop.last %}
+        <div class="path-connector">
+            <span>↓</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="result-summary">
+        <div>
+            <span>Locations visited</span>
+            <strong>{{ result.path|length }}</strong>
+        </div>
+        <div>
+            <span>Roads traversed</span>
+            <strong>{{ result.path|length - 1 }}</strong>
+        </div>
+        <div>
+            <span>Total cost</span>
+            <strong>{{ result.total_cost }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">DISTANCE ANALYSIS</p>
+            <h2>Calculated Costs</h2>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>Minimum Cost from Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for location, distance in result.distances.items() %}
+                <tr>
+                    <td>{{ location }}</td>
+                    <td>
+                        {% if distance is none %}
+                            <span class="muted-text">Unreachable</span>
+                        {% else %}
+                            {{ distance }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% else %}
+<section class="panel empty-state">
+    <div class="empty-state-icon">↗</div>
+    <h2>No route found</h2>
+    <p>There is no available path from {{ source }} to {{ target }} in the current directed network.</p>
+    <a href="{{ url_for('route') }}" class="btn btn-primary">Try Another Route</a>
+</section>
+{% endif %}
+
+<div class="action-row">
+    <a href="{{ url_for('route') }}" class="btn btn-primary">Find Another Route</a>
+    <a href="{{ url_for('algorithm_page') }}" class="btn btn-secondary">View Algorithm Steps</a>
+    <a href="{{ url_for('network') }}" class="btn btn-secondary">View Road Network</a>
+</div>
+{% endblock %}

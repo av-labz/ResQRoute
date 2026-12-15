@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block title %}Algorithm | ResQRoute{% endblock %}
+{% block page_name %}Algorithm{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">DAA VISUALIZATION</p>
+    <h1>Bellman-Ford Algorithm</h1>
+    <p>Explore how edge relaxation calculates shortest-path distances.</p>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">ALGORITHM OVERVIEW</p>
+            <h2>How It Works</h2>
+        </div>
+        <span class="panel-icon">⚙</span>
+    </div>
+
+    <p>The Bellman-Ford algorithm finds shortest paths from a source vertex to other vertices in a weighted graph. Unlike Dijkstra's algorithm, it can handle negative edge weights and detect reachable negative-weight cycles.</p>
+
+    <div class="process-grid">
+        <div class="process-step">
+            <div class="process-number">1</div>
+            <h3>Initialize</h3>
+            <p>Set the source distance to 0 and all other distances to infinity.</p>
+        </div>
+        <div class="process-step">
+            <div class="process-number">2</div>
+            <h3>Relax Edges</h3>
+            <p>Repeat edge relaxation for at most V − 1 iterations.</p>
+        </div>
+        <div class="process-step">
+            <div class="process-number">3</div>
+            <h3>Check Cycles</h3>
+            <p>Check for any further improvement to detect negative cycles.</p>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">INTERACTIVE WALKTHROUGH</p>
+            <h2>Distance Iterations</h2>
+        </div>
+        <span class="status-pill" id="iterationLabel">Initial State</span>
+    </div>
+
+    <p class="muted-text">
+        Source: <strong>{{ result.source }}</strong>
+        {% if result.target %}
+        &nbsp; → &nbsp; Destination: <strong>{{ result.target }}</strong>
+        {% endif %}
+    </p>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Vertex</th>
+                    <th>Current Distance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vertex in locations %}
+                <tr>
+                    <td>{{ vertex }}</td>
+                    <td data-vertex="{{ vertex }}">
+                        {% if vertex == result.source %}
+                            0
+                        {% else %}
+                            ∞
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="step-controls">
+        <button type="button" id="previousStep" class="btn btn-secondary">
+            ← Previous
+        </button>
+        <button type="button" id="resetSteps" class="btn btn-secondary">
+            Reset
+        </button>
+        <button type="button" id="nextStep" class="btn btn-primary">
+            Next →
+        </button>
+    </div>
+
+    <p id="stepDescription" class="info-note">
+        Initial state: the source distance is 0 and all other distances are infinity.
+    </p>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">COMPLEXITY ANALYSIS</p>
+            <h2>Algorithm Performance</h2>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <p>Time Complexity</p>
+            <h2>O(V × E)</h2>
+            <span>V vertices and E edges</span>
+        </div>
+        <div class="stat-card">
+            <p>Space Complexity</p>
+            <h2>O(V)</h2>
+            <span>Distance and predecessor arrays/maps, excluding stored trace</span>
+        </div>
+    </div>
+
+    <p>For a graph with V vertices, the algorithm performs up to V − 1 full passes over the E edges, followed by a negative-cycle check.</p>
+</section>
+
+<div id="algorithmData"
+     data-initial-distances='{{ result.distances | tojson }}'
+     data-source='{{ result.source | tojson }}'
+     data-target='{{ result.target | tojson }}'>{{ result.snapshots | tojson }}</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/algorithm.js') }}"></script>
+{% endblock %}

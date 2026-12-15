@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ResQRoute{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"
+            defer></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <a href="{{ url_for('home') }}" class="brand">
+                <div class="brand-icon">
+                    <span>R</span>
+                </div>
+
+                <div class="brand-text">
+                    <h2>ResQRoute</h2>
+                    <small>EMERGENCY RESPONSE</small>
+                </div>
+            </a>
+
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('home') }}"
+                   class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+                    <span class="nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('route') }}"
+                   class="nav-link {% if request.endpoint == 'route' %}active{% endif %}">
+                    <span class="nav-icon">⌁</span>
+                    <span>Find Route</span>
+                </a>
+
+                <a href="{{ url_for('results') }}"
+                   class="nav-link {% if request.endpoint == 'results' %}active{% endif %}">
+                    <span class="nav-icon">◎</span>
+                    <span>Route Results</span>
+                </a>
+
+                <a href="{{ url_for('algorithm_page') }}"
+                   class="nav-link {% if request.endpoint == 'algorithm_page' %}active{% endif %}">
+                    <span class="nav-icon">⌘</span>
+                    <span>Algorithm</span>
+                </a>
+
+                <a href="{{ url_for('network') }}"
+                   class="nav-link {% if request.endpoint == 'network' %}active{% endif %}">
+                    <span class="nav-icon">⌗</span>
+                    <span>Road Network</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="status-indicator"></div>
+                <div>
+                    <strong>Route Engine</strong>
+                    <small>Bellman-Ford Algorithm</small>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main content -->
+        <div class="main-area">
+
+            <!-- Top bar -->
+            <header class="topbar">
+
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Toggle navigation"
+                        aria-expanded="false"
+                        aria-controls="sidebar">
+                    ☰
+                </button>
+
+                <div class="breadcrumb">
+                    <span>ResQRoute</span>
+                    <span class="breadcrumb-divider">/</span>
+                    <strong>{% block page_name %}Dashboard{% endblock %}</strong>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="system-status">
+                        <span class="status-dot"></span>
+                        System Ready
+                    </div>
+
+                    <div class="profile-avatar">ER</div>
+                </div>
+
+            </header>
+
+            <!-- Page content -->
+            <main class="page-content">
+
+                {% block content %}{% endblock %}
+
+            </main>
+
+            <footer class="footer">
+                <span>ResQRoute · DAA Mini Project</span>
+                <span>Powered by Bellman-Ford</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

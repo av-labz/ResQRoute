@@ -1,0 +1,161 @@
+
+{% extends "base.html" %}
+
+{% block title %}Road Network | ResQRoute{% endblock %}
+{% block page_name %}Road Network{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">GRAPH MANAGEMENT</p>
+    <h1>Emergency Road Network</h1>
+    <p>View locations and directed roads used by the route optimization algorithm.</p>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📍</div>
+        <p>Locations</p>
+        <h2 id="locationCount">{{ locations|length }}</h2>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🛣️</div>
+        <p>Directed Roads</p>
+        <h2 id="roadCount">{{ roads|length }}</h2>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">↔</div>
+        <p>Graph Type</p>
+        <h2>Weighted</h2>
+        <span>Directed graph</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">NETWORK VISUALIZATION</p>
+            <h2>Locations and Connections</h2>
+        </div>
+        <button type="button" id="refreshNetwork" class="btn btn-secondary">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <p class="muted-text">
+        Each arrow represents a directed road. The number beside it represents the road's illustrative cost.
+    </p>
+
+    <div id="networkGraph" class="network-graph">
+        <p>Loading road network...</p>
+    </div>
+
+    <div id="networkMessage" class="alert" hidden></div>
+</section>
+
+<section class="content-grid">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">ADD A LOCATION</p>
+                <h2>New Network Node</h2>
+            </div>
+        </div>
+
+        <form id="addLocationForm">
+            <div class="form-group">
+                <label for="newLocation">Location Name</label>
+                <input type="text" id="newLocation" name="name"
+                       placeholder="e.g. Emergency Center"
+                       maxlength="60" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">
+                Add Location
+            </button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">ADD A ROAD</p>
+                <h2>New Directed Connection</h2>
+            </div>
+        </div>
+
+        <form id="addRoadForm">
+            <div class="form-group">
+                <label for="roadSource">From Location</label>
+                <select id="roadSource" name="source" required>
+                    <option value="">Select source</option>
+                    {% for location in locations %}
+                    <option value="{{ location }}">{{ location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="roadTarget">To Location</label>
+                <select id="roadTarget" name="target" required>
+                    <option value="">Select destination</option>
+                    {% for location in locations %}
+                    <option value="{{ location }}">{{ location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="roadWeight">Road Cost (whole number)</label>
+                <input type="number" id="roadWeight" name="weight"
+                       step="1" required placeholder="e.g. 5">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                Add Road
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="eyebrow">CONNECTION DETAILS</p>
+            <h2>Road List</h2>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Cost</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="roadTableBody">
+                {% for start, end, weight in roads %}
+                <tr>
+                    <td>{{ start }}</td>
+                    <td>{{ end }}</td>
+                    <td>{{ weight }}</td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-secondary delete-road"
+                                data-source="{{ start }}"
+                                data-target="{{ end }}">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/network.js') }}"></script>
+{% endblock %}

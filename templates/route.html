@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Find Route | ResQRoute{% endblock %}
+{% block page_name %}Find Route{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">ROUTE PLANNING</p>
+    <h1>Find the Best Emergency Route</h1>
+    <p>Choose two locations to calculate the minimum-cost path.</p>
+</section>
+
+<div class="content-grid route-layout">
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="eyebrow">ROUTE CONFIGURATION</p>
+                <h2>Journey Details</h2>
+            </div>
+            <span class="panel-icon">⌖</span>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error" id="routeError">
+            {{ error }}
+        </div>
+        {% else %}
+        <div class="alert alert-error" id="routeError" hidden></div>
+        {% endif %}
+
+        <form id="routeForm" method="POST" action="{{ url_for('route') }}">
+            <div class="form-group">
+                <label for="source">Starting Location</label>
+                <select id="source" name="source" required>
+                    <option value="">Select starting location</option>
+                    {% for location in locations %}
+                    <option value="{{ location }}"
+                        {% if request.form.get('source') == location %}selected{% endif %}>
+                        {{ location }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="route-direction">↓</div>
+
+            <div class="form-group">
+                <label for="destination">Destination</label>
+                <select id="destination" name="destination" required>
+                    <option value="">Select destination</option>
+                    {% for location in locations %}
+                    <option value="{{ location }}"
+                        {% if request.form.get('destination') == location %}selected{% endif %}>
+                        {{ location }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="info-note">
+                <strong>Algorithm:</strong> Bellman-Ford
+                <p>Road weights represent illustrative travel costs, not live travel times.</p>
+            </div>
+
+            <button type="submit" id="optimizeButton" class="btn btn-primary btn-full">
+                Calculate Best Route →
+            </button>
+        </form>
+    </section>
+
+    <section class="panel route-info-panel">
+        <p class="eyebrow">SYSTEM INFORMATION</p>
+        <h2>How route finding works</h2>
+        <p>The system models locations as vertices and roads as weighted directed edges.</p>
+
+        <div class="info-item">
+            <span class="info-number">01</span>
+            <div>
+                <h3>Initialize distances</h3>
+                <p>The source distance starts at zero; other distances begin as infinity.</p>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <span class="info-number">02</span>
+            <div>
+                <h3>Relax all edges</h3>
+                <p>The algorithm checks whether each road provides a lower-cost path.</p>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <span class="info-number">03</span>
+            <div>
+                <h3>Reconstruct the path</h3>
+                <p>The predecessor information is used to recover the route.</p>
+            </div>
+        </div>
+
+        <a href="{{ url_for('network') }}" class="text-link">
+            Explore the road network →
+        </a>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/route.js') }}"></script>
+{% endblock %}
